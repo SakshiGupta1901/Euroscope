@@ -1,0 +1,126 @@
+{
+  "date_range": {
+    "start": "2021-01-04",
+    "end": "2026-11-30",
+    "total_rows": 2157,
+    "ols_observations": 2127
+  },
+  "eur_usd": {
+    "start_val": 1.2254,
+    "latest_val": 1.0868,
+    "min_val": 0.9616,
+    "max_val": 1.2295,
+    "avg_vol_30d_pct": 5.74
+  },
+  "eur_inr": {
+    "start_val": 89.789,
+    "latest_val": 100.5595
+  },
+  "rates_and_inflation": {
+    "latest_ecb_deposit_pct": 2.5,
+    "latest_fed_funds_pct": 3.88,
+    "latest_spread_pct": -1.38,
+    "latest_hicp_pct": 3.7
+  },
+  "ols_regression": {
+    "r_squared": 0.1726,
+    "adj_r_squared": 0.1722,
+    "correlation_r": 0.4155,
+    "intercept": 1.1722,
+    "slope_rate_spread": 0.041,
+    "p_value_spread": 1.5556070043418011e-89,
+    "durbin_watson": 55562414687.3554
+  },
+  "annual_summary": [
+    {
+      "Year": 2021,
+      "start_date": "2021-01-04 00:00:00",
+      "end_date": "2021-12-31 00:00:00",
+      "eur_usd_open": 1.2254,
+      "eur_usd_close": 1.1318,
+      "eur_usd_min": 1.1196,
+      "eur_usd_max": 1.2295,
+      "eur_inr_close": 84.2292,
+      "ecb_rate_end": -0.5,
+      "fed_rate_end": 0.08,
+      "spread_avg": -0.5799,
+      "hicp_avg": 2.6243,
+      "vol_30d_avg": 4.4799
+    },
+    {
+      "Year": 2022,
+      "start_date": "2022-01-01 00:00:00",
+      "end_date": "2022-12-31 00:00:00",
+      "eur_usd_open": 1.1318,
+      "eur_usd_close": 1.0698,
+      "eur_usd_min": 0.9616,
+      "eur_usd_max": 1.1487,
+      "eur_inr_close": 88.171,
+      "ecb_rate_end": 2.0,
+      "fed_rate_end": 4.1,
+      "spread_avg": -1.6146,
+      "hicp_avg": 8.3797,
+      "vol_30d_avg": 7.986
+    },
+    {
+      "Year": 2023,
+      "start_date": "2023-01-01 00:00:00",
+      "end_date": "2023-12-31 00:00:00",
+      "eur_usd_open": 1.0698,
+      "eur_usd_close": 1.1062,
+      "eur_usd_min": 1.0453,
+      "eur_usd_max": 1.1237,
+      "eur_inr_close": 91.9045,
+      "ecb_rate_end": 4.0,
+      "fed_rate_end": 5.33,
+      "spread_avg": -1.7191,
+      "hicp_avg": 5.4408,
+      "vol_30d_avg": 6.3171
+    },
+    {
+      "Year": 2024,
+      "start_date": "2024-01-01 00:00:00",
+      "end_date": "2024-12-31 00:00:00",
+      "eur_usd_open": 1.1062,
+      "eur_usd_close": 1.0351,
+      "eur_usd_min": 1.0351,
+      "eur_usd_max": 1.1184,
+      "eur_inr_close": 88.9335,
+      "ecb_rate_end": 3.0,
+      "fed_rate_end": 4.48,
+      "spread_avg": -1.4105,
+      "hicp_avg": 2.3672,
+      "vol_30d_avg": 4.6983
+    },
+    {
+      "Year": 2025,
+      "start_date": "2025-01-01 00:00:00",
+      "end_date": "2025-12-31 00:00:00",
+      "eur_usd_open": 1.0351,
+      "eur_usd_close": 1.1736,
+      "eur_usd_min": 1.0209,
+      "eur_usd_max": 1.1848,
+      "eur_inr_close": 105.5965,
+      "ecb_rate_end": 2.0,
+      "fed_rate_end": 3.72,
+      "spread_avg": -1.9529,
+      "hicp_avg": 2.1236,
+      "vol_30d_avg": 6.224
+    },
+    {
+      "Year": 2026,
+      "start_date": "2026-01-01 00:00:00",
+      "end_date": "2026-11-30 00:00:00",
+      "eur_usd_open": 1.1736,
+      "eur_usd_close": 1.0868,
+      "eur_usd_min": 1.0868,
+      "eur_usd_max": 1.198,
+      "eur_inr_close": 100.5595,
+      "ecb_rate_end": 2.5,
+      "fed_rate_end": 3.88,
+      "spread_avg": -1.5081,
+      "hicp_avg": 2.9874,
+      "vol_30d_avg": 4.5234
+    }
+  ]
+}
