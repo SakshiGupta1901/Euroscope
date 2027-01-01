@@ -4102,30 +4102,12 @@
   </script>
   <style>
   @media (max-width: 900px) {
-    .scrolly-wrapper {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 0.45rem !important;
-    }
-
-    .sticky-stage {
-      position: sticky !important;
-      top: 0 !important;
-      z-index: 20 !important;
-      order: 1 !important;
-      height: auto !important;
-      max-height: 50vh !important;
-      overflow: hidden !important;
-      padding: 0.5rem 0.6rem !important;
-      margin-bottom: 0 !important;
-    }
-
-    .chart-stage {
-      height: 225px !important;
-      min-height: 225px !important;
-    }
-
-    .scrolly-steps {
+    html, body { max-width: 100% !important; overflow-x: clip !important; }
+    body .scrolly-wrapper { display: flex !important; flex-direction: column !important; gap: 0.45rem !important; }
+    body .sticky-stage { position: sticky !important; top: 0 !important; z-index: 20 !important; order: 1 !important; max-height: 46vh !important; overflow: hidden !important; }
+    body .scrolly-steps,
+    body [class*="scrolly"] > [class*="step"],
+    body .chapters-track {
       order: 2 !important;
       position: relative !important;
       z-index: 30 !important;
@@ -4134,93 +4116,67 @@
       display: flex !important;
       flex-direction: row !important;
       flex-wrap: nowrap !important;
+      align-items: stretch !important;
       overflow-x: auto !important;
-      scroll-snap-type: x mandatory;
-      gap: 0.5rem !important;
-      padding: 0.1rem 0.1rem 0.4rem !important;
+      overflow-y: hidden !important;
+      scroll-snap-type: x mandatory !important;
+      -webkit-overflow-scrolling: touch !important;
+      gap: 0.55rem !important;
+      padding: 0.15rem 0.25rem 0.5rem !important;
+      width: 100% !important;
+      max-width: 100% !important;
     }
-
-    .chapter-card,
-    .chapter-card.is-active {
-      flex: 0 0 88% !important;
-      max-width: 88% !important;
-      scroll-snap-align: start;
+    body .scrolly-steps > *,
+    body .chapter-card,
+    body .chapter-card.is-active {
+      flex: 0 0 86% !important;
+      width: 86% !important;
+      min-width: 86% !important;
+      max-width: 86% !important;
+      scroll-snap-align: start !important;
       position: relative !important;
       left: auto !important;
       right: auto !important;
       top: auto !important;
+      float: none !important;
       transform: none !important;
       margin: 0 !important;
-      padding: 0.55rem 0.7rem !important;
-      border-radius: 10px !important;
-    }
-
-    .chapter-card h2 {
-      font-size: 0.92rem !important;
-      margin: 0 0 0.25rem !important;
-    }
-
-    /* Compact 1-line fetched metrics */
-    .chapter-card .card-metrics {
-      display: flex !important;
-      flex-wrap: nowrap !important;
-      justify-content: space-between !important;
-      gap: 0.35rem !important;
-      padding: 0.3rem 0.45rem !important;
-      overflow-x: auto !important;
-    }
-    .chapter-card .card-metrics > div {
-      display: flex !important;
-      align-items: baseline !important;
-      gap: 0.25rem !important;
-      white-space: nowrap !important;
-    }
-    .chapter-card .cm-label { font-size: 0.58rem !important; }
-    .chapter-card .cm-val   { font-size: 0.7rem !important; }
-
-    /* Hide heavy text until user clicks Details */
-    .chapter-card .signal-box,
-    .chapter-card p {
-      display: none !important;
-    }
-    .chapter-card.show-details .signal-box,
-    .chapter-card.show-details p {
-      display: block !important;
-      font-size: 0.73rem !important;
-      line-height: 1.32 !important;
-      margin: 0.35rem 0 !important;
-      padding: 0.35rem 0.5rem !important;
-    }
-
-    .m-detail-btn {
-      margin-top: 0.35rem;
-      padding: 0.22rem 0.55rem;
-      font-size: 0.7rem;
-      font-weight: 700;
-      border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0b2545;
-      cursor: pointer;
     }
   }
 </style>
 <script>
   (function () {
     if (window.innerWidth > 900) return;
-    document.querySelectorAll('.scrolly-steps .chapter-card').forEach(card => {
-      if (card.querySelector('.m-detail-btn')) return;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'm-detail-btn';
-      btn.textContent = 'Details ▾';
-      btn.addEventListener('click', e => {
-        e.stopPropagation();
-        const open = card.classList.toggle('show-details');
-        btn.textContent = open ? 'Hide ▴' : 'Details ▾';
+    const lockTrack = () => {
+      const track = document.querySelector('.scrolly-steps');
+      if (!track) return;
+      track.style.setProperty('display', 'flex', 'important');
+      track.style.setProperty('flex-direction', 'row', 'important');
+      track.style.setProperty('flex-wrap', 'nowrap', 'important');
+      track.style.setProperty('overflow-x', 'auto', 'important');
+      track.querySelectorAll('.chapter-card').forEach(card => {
+        card.style.setProperty('flex', '0 0 86%', 'important');
+        card.style.setProperty('max-width', '86%', 'important');
+        card.style.setProperty('margin', '0', 'important');
+        if (!card.querySelector('.m-detail-btn')) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'm-detail-btn';
+          btn.textContent = 'Details ▾';
+          btn.style.cssText = 'margin-top:0.35rem;padding:0.22rem 0.55rem;font-size:0.7rem;font-weight:700;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;color:#0b2545;';
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const open = card.classList.toggle('show-details');
+            btn.textContent = open ? 'Hide ▴' : 'Details ▾';
+          });
+          card.appendChild(btn);
+        }
       });
-      card.appendChild(btn);
-    });
+    };
+    lockTrack();
+    const obs = new MutationObserver(lockTrack);
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('load', () => setTimeout(lockTrack, 400));
   })();
 </script>
 </body>
