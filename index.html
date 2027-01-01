@@ -4102,47 +4102,93 @@
   </script>
   <style>
   @media (max-width: 768px) {
+    .scrolly-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
     .sticky-stage {
       order: 1 !important;
-      position: relative !important;
-      top: auto !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 20 !important;
       height: auto !important;
       min-height: 0 !important;
-      max-height: none !important;
-      padding: 0.65rem !important;
-      margin-bottom: 0.65rem !important;
+      max-height: 54vh !important;
+      padding: 0.55rem 0.65rem !important;
+      margin-bottom: 0 !important;
     }
+
     .chart-stage {
-      height: 260px !important;
-      min-height: 260px !important;
+      height: 235px !important;
+      min-height: 235px !important;
     }
+
     .chart-stage svg {
       width: 100% !important;
       height: 100% !important;
       min-width: 0 !important;
     }
+
     .scrolly-steps {
       order: 2 !important;
       margin-top: 0 !important;
       margin-bottom: 0.75rem;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.5rem;
+      display: flex !important;
+      flex-direction: row !important;
+      overflow-x: auto !important;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      gap: 0.55rem;
+      padding-bottom: 0.35rem;
       pointer-events: auto;
     }
+
     .chapter-card {
+      flex: 0 0 84% !important;
+      max-width: 84% !important;
+      scroll-snap-align: start;
       position: relative !important;
       left: auto !important;
       right: auto !important;
       float: none !important;
+      margin: 0 !important;
+      padding: 0.75rem 0.85rem !important;
       z-index: 1 !important;
     }
+
+    .chapter-card .signal-box,
+    .chapter-card p,
+    .chapter-card .card-metrics {
+      display: block !important;
+    }
+
+    .chapter-card .card-metrics {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 0.35rem !important;
+    }
+
+    .chapter-card .mobile-detail-btn {
+      display: none !important;
+    }
+
     .sticky-stage .pill-row {
       gap: 0.3rem;
     }
+
     .sticky-stage .toggle-pill {
       font-size: 0.68rem;
       padding: 0.24rem 0.5rem;
+    }
+
+    .tooltip {
+      max-width: calc(100vw - 24px) !important;
+      left: 12px !important;
+      right: 12px !important;
+      transform: none !important;
+      font-size: 0.72rem !important;
     }
   }
 </style>
