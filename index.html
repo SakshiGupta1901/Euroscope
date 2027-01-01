@@ -1306,22 +1306,23 @@
     }
 
     function parseCSV(text) {
-      const lines = clean.split(/\r?\n/).filter(Boolean);
-      if (!lines.length) return [];
-      const firstLine = lines[0];
-      const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
-      const headers = splitCSVLine(firstLine, delimiter).map(h => h.replace(/^"|"$/g, ''));
-      return lines.slice(1).map(line => {
-        const vals = splitCSVLine(line, delimiter).map(v => v.replace(/^"|"$/g, ''));
-        const obj = {};
-        headers.forEach((h, i) => {
-          const raw = vals[i] ?? '';
-          const normNum = Number(raw.replace(/,/g, ''));
-          obj[h] = (raw !== '' && !isNaN(normNum)) ? normNum : raw;
-        });
-        return obj;
-      });
-    }
+  const clean = text.replace(/^\uFEFF/, '').trim();
+  const lines = clean.split(/\r?\n/).filter(Boolean);
+  if (!lines.length) return [];
+  const firstLine = lines[0];
+  const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+  const headers = splitCSVLine(firstLine, delimiter).map(h => h.replace(/^"|"$/g, ''));
+  return lines.slice(1).map(line => {
+    const vals = splitCSVLine(line, delimiter).map(v => v.replace(/^"|"$/g, ''));
+    const obj = {};
+    headers.forEach((h, i) => {
+      const raw = vals[i] ?? '';
+      const normNum = Number(raw.replace(/,/g, ''));
+      obj[h] = (raw !== '' && !isNaN(normNum)) ? normNum : raw;
+    });
+    return obj;
+  });
+}
 
     function pick(row, keys, fallback = NaN) {
       const lowerMap = {};
