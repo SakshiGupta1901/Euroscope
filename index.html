@@ -2643,11 +2643,11 @@
 
       const gapUpper = [], gapLower = [];
       for (let i = 0; i < data.length; i += stride) {
-        gapUpper.push(${xS(i)},${yS(idxInr[i])});
-        gapLower.unshift(${xS(i)},${yS(idxUsd[i])});
+        gapUpper.push(`${xS(i)},${yS(idxInr[i])}`);
+        gapLower.unshift(`${xS(i)},${yS(idxUsd[i])}`);
       }
-      gapUpper.push(${xS(lastIdx)},${yS(idxInr[lastIdx])});
-      gapLower.unshift(${xS(lastIdx)},${yS(idxUsd[lastIdx])});
+      gapUpper.push(`${xS(lastIdx)},${yS(idxInr[lastIdx])}`);
+      gapLower.unshift(`${xS(lastIdx)},${yS(idxUsd[lastIdx])}`);
       svg.appendChild(el('polygon', {
         points: gapUpper.concat(gapLower).join(' '),
         fill: 'rgba(15, 118, 110, 0.11)',
