@@ -2280,6 +2280,7 @@
   const height = rect && rect.height > 120 ? Math.round(rect.height) : Math.max(460, window.innerHeight - 135);
 
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  ```[span_1](start_span)[span_1](end_span)
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svg.innerHTML = '';
 
@@ -2377,8 +2378,9 @@
       const d = data[i];
       const center = isUsd ? (d.EUR_USD_MA50 || d.EUR_USD_Spot) : d.EUR_INR_Ref;
       const sigma = ((d.EUR_USD_Vol_30d || 5.74) / 100) * center * 0.35;
-      upperPts.push(${xScale(i)},${yScale(center + sigma)});
-      lowerPts.unshift(${xScale(i)},${yScale(center - sigma)});
+      upperPts.push(${`xScale(i)},${yScale(center + sigma)}`);
+      lowerPts.unshift(${`xScale(i)},${yScale(center - sigma)}`);
+      ```[span_1](start_span)[span_1](end_span)
     }
     const bandPoly = el('polygon', {
       points: upperPts.concat(lowerPts).join(' '),
