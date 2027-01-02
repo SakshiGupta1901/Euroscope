@@ -2439,7 +2439,7 @@
 
   let eraD = '';
   for (let i = rStart; i <= rEnd; i += stride) eraD += `${eraD === '' ? 'M' : 'L'}${xScale(i)},${yScale(values[i])}`;
-  if (rEnd >= rStart) eraD += ${eraD === '' ? 'M' : 'L'}${xScale(rEnd)},${yScale(values[rEnd])};
+  if (rEnd >= rStart) eraD += `${eraD === '' ? 'M' : 'L'}${xScale(rEnd)},${yScale(values[rEnd])}`;
   const eraPath = el('path', {
     d: eraD, fill: 'none', stroke: primaryColor, 'stroke-width': 3.2,
     'stroke-linecap': 'round', 'stroke-linejoin': 'round'
