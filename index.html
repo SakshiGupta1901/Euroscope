@@ -4329,26 +4329,67 @@
       display: block !important;
     }
 
-    /* 6. Make remaining charts & simulator controls fit cleanly on phones */
+    /* 6. Make remaining charts, text & simulator controls fit cleanly on phones */
+    .analytical-section,
+    .panel-card,
+    .callout-simple,
+    .callout-academic,
+    .mini-svg-wrap,
+    .table-surface {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+
     .two-col-grid {
-      grid-template-columns: 1fr !important;
-      gap: 1rem !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 0.9rem !important;
+      width: 100% !important;
     }
-    .mini-svg {
-      height: auto !important;
-      max-height: 240px !important;
+
+    .panel-card {
+      padding: 0.85rem 0.75rem !important;
+      overflow: hidden !important;
     }
+
+    .panel-card h3,
+    .panel-sub,
+    .legend-inline,
+    .callout-simple,
+    .callout-academic {
+      white-space: normal !important;
+      overflow-wrap: break-word !important;
+      word-break: break-word !important;
+      max-width: 100% !important;
+    }
+
+    .mini-svg,
+    #volSvg,
+    #policySvg,
+    #residualsSvg {
+      width: 100% !important;
+      height: 260px !important;
+      max-height: 260px !important;
+      display: block !important;
+    }
+
+    .exposure-table {
+      min-width: 440px !important;
+      font-size: 0.74rem !important;
+    }
+
     .sim-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       gap: 0.35rem !important;
     }
+
     .sim-metric-card {
       padding: 0.4rem !important;
     }
+
     .sim-metric-card strong {
       font-size: 0.82rem !important;
     }
-  }
 </style>
 <script>
   (function initMobileChapterCarousel() {
