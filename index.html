@@ -2478,10 +2478,10 @@
   const lastIdx = data.length - 1;
 
   const pins = [
-    { step: 0, idx: maxIdx, label: `2021 Peak ${isUsd ? '$' + values[maxIdx].toFixed(4) : '₹' + values[maxIdx].toFixed(2)}, dx: 12, dy: -22, bg: '#1e3a5f' }`,
-    { step: 1, idx: minIdx, label: `2022 Low ${isUsd ? '$' + values[minIdx].toFixed(4) : '₹' + values[minIdx].toFixed(2)}, dx: 12, dy: 26, bg: '#b91c1c' }`,
-    { step: 2, idx: high2024Idx, label: `2024 High ${isUsd ? '$' + values[high2024Idx].toFixed(4) : '₹' + values[high2024Idx].toFixed(2)}, dx: -60, dy: -28, bg: '#1e3a5f' }`,
-    { step: 3, idx: lastIdx, label: `Close ${isUsd ? '$' + values[lastIdx].toFixed(4) : '₹' + values[lastIdx].toFixed(2)}, dx: -120, dy: -24, bg: '#0f766e' }`
+    { step: 0, idx: maxIdx, label: `2021 Peak ${isUsd ? '$' + values[maxIdx].toFixed(4) : '₹' + values[maxIdx].toFixed(2)}`, dx: 12, dy: -22, bg: '#1e3a5f' },
+    { step: 1, idx: minIdx, label: `2022 Low ${isUsd ? '$' + values[minIdx].toFixed(4) : '₹' + values[minIdx].toFixed(2)}`, dx: 12, dy: 26, bg: '#b91c1c' },
+    { step: 2, idx: high2024Idx, label: `2024 High ${isUsd ? '$' + values[high2024Idx].toFixed(4) : '₹' + values[high2024Idx].toFixed(2)}`, dx: -60, dy: -28, bg: '#1e3a5f' },
+    { step: 3, idx: lastIdx, label: `Close ${isUsd ? '$' + values[lastIdx].toFixed(4) : '₹' + values[lastIdx].toFixed(2)}`, dx: -120, dy: -24, bg: '#0f766e' }
   ];
 
   pins.forEach(pin => {
