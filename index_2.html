@@ -2271,398 +2271,285 @@
     }
 
     function renderMainChart(opts = {}) {
-      if (!STATE.loaded) return;
-      const { drawFull = false, drawActiveEra = true, animateOverlayKey = null } = opts;
-      const svg = document.getElementById('mainChartSvg');
-      const container = document.getElementById('svgContainer');
-      const rect = container ? container.getBoundingClientRect() : null;
-      const width = rect && rect.width > 120 ? Math.round(rect.width) : Math.max(960, window.innerWidth - 44);
-      const height = rect && rect.height > 120 ? Math.round(rect.height) : Math.max(460, window.innerHeight - 135);
+  if (!STATE.loaded) return;
+  const { drawFull = false, drawActiveEra = true, animateOverlayKey = null } = opts;
+  const svg = document.getElementById('mainChartSvg');
+  const container = document.getElementById('svgContainer');
+  const rect = container ? container.getBoundingClientRect() : null;
+  const width = rect && rect.width > 120 ? Math.round(rect.width) : Math.max(960, window.innerWidth - 44);
+  const height = rect && rect.height > 120 ? Math.round(rect.height) : Math.max(460, window.innerHeight - 135);
 
-      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-      svg.innerHTML = '';
+  svg.setAttribute('viewBox', 0 0 ${width} ${height});
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  svg.innerHTML = '';
 
-      const isMobile = width < 768;
-      const pad = {
-        top: 26,
-        right: 54,
-        bottom: 34,
-        left: isMobile ? 54 : Math.min(400, Math.max(370, Math.round(width * 0.28)))
-      };
-      const plotW = Math.max(220, width - pad.left - pad.right);
-      const plotH = Math.max(220, height - pad.top - pad.bottom);
+  const isMobile = width < 768;
+  const pad = {
+    top: 30,
+    right: 54,
+    bottom: 34,
+    left: isMobile ? 54 : Math.min(400, Math.max(370, Math.round(width * 0.28)))
+  };
+  const plotW = Math.max(220, width - pad.left - pad.right);
+  const plotH = Math.max(220, height - pad.top - pad.bottom);
 
-      const data = STATE.dailyRows;
-      const isUsd = STATE.activePair === 'EURUSD';
-      const primaryColor = isUsd ? '#1e3a5f' : '#0f766e';
-      const values = data.map(d => isUsd ? d.EUR_USD_Spot : d.EUR_INR_Ref);
-      const spreads = data.map(d => d.Rate_Spread_Pct || 0);
+  const data = STATE.dailyRows;
+  const isUsd = STATE.activePair === 'EURUSD';
+  const primaryColor = isUsd ? '#1e3a5f' : '#0f766e';
+  const values = data.map(d => isUsd ? d.EUR_USD_Spot : d.EUR_INR_Ref);
+  const spreads = data.map(d => d.Rate_Spread_Pct || 0);
 
-      const minVal = Math.min(...values) * (isUsd ? 0.975 : 0.97);
-      const maxVal = Math.max(...values) * (isUsd ? 1.022 : 1.02);
-      const minSpd = Math.min(...spreads, -2.8);
-      const maxSpd = Math.max(...spreads, 0.2);
+  const minVal = Math.min(...values) * (isUsd ? 0.968 : 0.965);
+  const maxVal = Math.max(...values) * (isUsd ? 1.032 : 1.028);
+  const minSpd = Math.min(...spreads, -2.8);
+  const maxSpd = Math.max(...spreads, 0.2);
 
-      const xScale = i => pad.left + (i / Math.max(1, data.length - 1)) * plotW;
-      const yScale = v => pad.top + plotH - ((v - minVal) / (maxVal - minVal || 1)) * plotH;
-      const ySpdScale = s => pad.top + plotH - ((s - minSpd) / (maxSpd - minSpd || 1)) * plotH;
+  const xScale = i => pad.left + (i / Math.max(1, data.length - 1)) * plotW;
+  const yScale = v => pad.top + plotH - ((v - minVal) / (maxVal - minVal || 1)) * plotH;
+  const ySpdScale = s => pad.top + plotH - ((s - minSpd) / (maxSpd - minSpd || 1)) * plotH;
 
-      const ns = 'http://www.w3.org/2000/svg';
-      const el = (tag, attrs = {}) => {
-        const node = document.createElementNS(ns, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-        return node;
-      };
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  };
 
-      const reg = REGIMES[STATE.activeStep] || REGIMES[0];
-      let rStart = data.findIndex(d => d.Date >= reg.startDate);
-      if (rStart < 0) rStart = 0;
-      let rEnd = data.length - 1;
-      for (let i = data.length - 1; i >= 0; i--) {
-        if (data[i].Date <= reg.endDate) {
-          rEnd = i;
-          break;
-        }
-      }
-      const rx1 = xScale(rStart);
-      const rx2 = xScale(Math.max(rStart, rEnd));
-
-      addYAxisTitle(
-        svg,
-        isUsd ? 'Spot Rate (USD per 1 EUR)' : 'Cross Rate (INR per 1 EUR)',
-        pad,
-        plotH,
-        '#374151',
-        Math.max(12, pad.left - 50)
-      );
-
-      svg.appendChild(el('rect', {
-        x: rx1, y: pad.top,
-        width: Math.max(16, rx2 - rx1), height: plotH,
-        fill: reg.color, rx: 4,
-        class: drawActiveEra ? 'regime-band-anim' : ''
-      }));
-
-      const regLabel = el('text', {
-        x: Math.min(width - pad.right - 205, rx1 + 10),
-        y: pad.top + 16,
-        fill: '#b91c1c', 'font-size': '11', 'font-weight': '700',
-        class: drawActiveEra ? 'regime-band-anim' : ''
-      });
-      regLabel.textContent = reg.label.toUpperCase();
-      svg.appendChild(regLabel);
-
-      for (let t = 0; t <= 5; t++) {
-        const val = minVal + (t / 5) * (maxVal - minVal);
-        const y = yScale(val);
-        svg.appendChild(el('line', {
-          x1: pad.left, x2: width - pad.right, y1: y, y2: y,
-          stroke: '#ddd7cb', 'stroke-dasharray': '3,3', 'stroke-width': 1
-        }));
-        const lbl = el('text', {
-          x: pad.left - 8, y: y + 4,
-          'text-anchor': 'end', fill: '#525866',
-          'font-size': '11', 'font-family': 'JetBrains Mono, monospace'
-        });
-        lbl.textContent = isUsd ? '$' + val.toFixed(3) : '₹' + val.toFixed(1);
-        svg.appendChild(lbl);
-      }
-
-      if (isUsd && minVal < 1.0 && maxVal > 1.0) {
-        const py = yScale(1.0);
-        svg.appendChild(el('line', {
-          x1: pad.left, x2: width - pad.right, y1: py, y2: py,
-          stroke: '#b91c1c', 'stroke-dasharray': '5,4', 'stroke-width': 1.3
-        }));
-        const pTxt = el('text', {
-          x: pad.left + 6, y: py - 5,
-          fill: '#b91c1c', 'font-size': '10', 'font-weight': '700'
-        });
-        pTxt.textContent = '$1.00 PARITY THRESHOLD';
-        svg.appendChild(pTxt);
-      }
-
-      const stride = Math.max(1, Math.floor(data.length / 560));
-
-      if (STATE.showBands) {
-        const upperPts = [];
-        const lowerPts = [];
-        for (let i = 0; i < data.length; i += stride) {
-          const d = data[i];
-          const center = isUsd ? (d.EUR_USD_MA50 || d.EUR_USD_Spot) : d.EUR_INR_Ref;
-          const sigma = ((d.EUR_USD_Vol_30d || 5.74) / 100) * center * 0.35;
-          upperPts.push(`${xScale(i)},${yScale(center + sigma)}`);
-          lowerPts.unshift(`${xScale(i)},${yScale(center - sigma)}`);
-        }
-        const bandPoly = el('polygon', {
-          points: upperPts.concat(lowerPts).join(' '),
-          fill: isUsd ? 'rgba(30, 58, 95, 0.10)' : 'rgba(15, 118, 110, 0.11)',
-          opacity: animateOverlayKey === 'showBands' ? '0' : '1'
-        });
-        svg.appendChild(bandPoly);
-        if (animateOverlayKey === 'showBands') {
-          bandPoly.getBoundingClientRect();
-          bandPoly.classList.add('overlay-fade');
-          bandPoly.setAttribute('opacity', '1');
-        }
-      }
-
-      if (STATE.showMA && isUsd) {
-        let ma50D = '';
-        let ma200D = '';
-        for (let i = 0; i < data.length; i += stride) {
-          const d = data[i];
-          if (d.EUR_USD_MA50 != null) ma50D += `${ma50D === '' ? 'M' : 'L'}${xScale(i)},${yScale(d.EUR_USD_MA50)} `;
-          if (d.EUR_USD_MA200 != null) ma200D += `${ma200D === '' ? 'M' : 'L'}${xScale(i)},${yScale(d.EUR_USD_MA200)} `;
-        }
-        const maPaths = [];
-        if (ma50D) {
-          const p50 = el('path', { d: ma50D, fill: 'none', stroke: '#525866', 'stroke-width': 1.4, 'stroke-dasharray': '4,3' });
-          svg.appendChild(p50);
-          maPaths.push(p50);
-        }
-        if (ma200D) {
-          const p200 = el('path', { d: ma200D, fill: 'none', stroke: '#94a3b8', 'stroke-width': 1.5 });
-          svg.appendChild(p200);
-          maPaths.push(p200);
-        }
-        if (animateOverlayKey === 'showMA') {
-          maPaths.forEach(p => {
-            p.style.opacity = '0';
-            p.getBoundingClientRect();
-            p.classList.add('overlay-fade');
-            p.style.opacity = '1';
-          });
-        }
-      }
-
-      if (STATE.showSpread) {
-        let spdD = '';
-        for (let i = 0; i < data.length; i += stride) {
-          spdD += `${spdD === '' ? 'M' : 'L'}${xScale(i)},${ySpdScale(spreads[i])} `;
-        }
-        const spdPath = el('path', { d: spdD, fill: 'none', stroke: '#b91c1c', 'stroke-width': 1.7, opacity: 0.85 });
-        svg.appendChild(spdPath);
-        if (animateOverlayKey === 'showSpread') {
-          animateSvgPathDraw(spdPath, 950);
-        }
-        const rTitle = el('text', {
-          transform: `translate(${width - 12}, ${pad.top + plotH / 2}) rotate(-90)`,
-          'text-anchor': 'middle',
-          fill: '#b91c1c',
-          'font-size': '10.5',
-          'font-weight': '700',
-          'letter-spacing': '0.03em'
-        });
-        rTitle.textContent = 'ECB–Fed Spread (%)';
-        svg.appendChild(rTitle);
-        [-0.5, -1.5, -2.5].forEach(sv => {
-          const sy = ySpdScale(sv);
-          if (sy >= pad.top && sy <= pad.top + plotH) {
-            const sLbl = el('text', {
-              x: width - pad.right + 8, y: sy + 4,
-              fill: '#b91c1c', 'font-size': '10', 'font-family': 'JetBrains Mono, monospace'
-            });
-            sLbl.textContent = sv.toFixed(1) + '%';
-            svg.appendChild(sLbl);
-          }
-        });
-      }
-
-      let mainD = '';
-      for (let i = 0; i < data.length; i += stride) {
-        mainD += `${mainD === '' ? 'M' : 'L'}${xScale(i)},${yScale(values[i])} `;
-      }
-      mainD += `L${xScale(data.length - 1)},${yScale(values[data.length - 1])}`;
-      const basePath = el('path', {
-        d: mainD,
-        fill: 'none',
-        stroke: primaryColor,
-        'stroke-width': 2.2,
-        opacity: drawFull ? '1' : '0.42',
-        'stroke-linecap': 'round',
-        'stroke-linejoin': 'round'
-      });
-      svg.appendChild(basePath);
-
-      let eraD = '';
-      for (let i = rStart; i <= rEnd; i += stride) {
-        eraD += `${eraD === '' ? 'M' : 'L'}${xScale(i)},${yScale(values[i])} `;
-      }
-      if (rEnd >= rStart) {
-        eraD += `${eraD === '' ? 'M' : 'L'}${xScale(rEnd)},${yScale(values[rEnd])}`;
-      }
-      const eraPath = el('path', {
-        d: eraD,
-        fill: 'none',
-        stroke: primaryColor,
-        'stroke-width': 3.3,
-        'stroke-linecap': 'round',
-        'stroke-linejoin': 'round'
-      });
-      svg.appendChild(eraPath);
-
-      const tipHalo = el('circle', {
-        cx: xScale(rEnd), cy: yScale(values[rEnd]), r: 9,
-        fill: primaryColor, opacity: '0.28'
-      });
-      const tipDot = el('circle', {
-        cx: xScale(rEnd), cy: yScale(values[rEnd]), r: 4.5,
-        fill: '#b91c1c', stroke: '#ffffff', 'stroke-width': 1.6
-      });
-      svg.appendChild(tipHalo);
-      svg.appendChild(tipDot);
-
-      const moveTip = (tx, ty, done) => {
-        if (tx > 0 && ty > 0) {
-          tipHalo.setAttribute('cx', tx);
-          tipHalo.setAttribute('cy', ty);
-          tipDot.setAttribute('cx', tx);
-          tipDot.setAttribute('cy', ty);
-        }
-        if (done) {
-          basePath.setAttribute('opacity', '0.42');
-          tipHalo.classList.add('beacon-ring');
-        }
-      };
-
-      if (drawFull) {
-        eraPath.setAttribute('opacity', '0');
-        animateSvgPathDraw(basePath, 1400, (tx, ty, done) => {
-          moveTip(tx, ty, false);
-          if (done) {
-            basePath.setAttribute('opacity', '0.42');
-            eraPath.setAttribute('opacity', '1');
-            tipHalo.setAttribute('cx', xScale(rEnd));
-            tipHalo.setAttribute('cy', yScale(values[rEnd]));
-            tipDot.setAttribute('cx', xScale(rEnd));
-            tipDot.setAttribute('cy', yScale(values[rEnd]));
-            tipHalo.classList.add('beacon-ring');
-          }
-        });
-      } else if (drawActiveEra) {
-        animateSvgPathDraw(eraPath, 880, moveTip);
-      } else {
-        tipHalo.classList.add('beacon-ring');
-      }
-
-      let lastYr = '';
-      data.forEach((d, i) => {
-        const yr = d.Date.slice(0, 4);
-        if (yr !== lastYr) {
-          lastYr = yr;
-          const yTxt = el('text', {
-            x: xScale(i), y: height - 10, 'text-anchor': 'middle',
-            fill: '#374151', 'font-size': '11', 'font-weight': '600'
-          });
-          yTxt.textContent = yr;
-          svg.appendChild(yTxt);
-        }
-      });
-
-      let minIdx = 0;
-      let maxIdx = 0;
-      let high2024Idx = 0;
-      let high2024Val = -Infinity;
-      values.forEach((v, idx) => {
-        if (v < values[minIdx]) minIdx = idx;
-        if (v > values[maxIdx]) maxIdx = idx;
-        if (data[idx].Date >= '2024-01-01' && data[idx].Date <= '2024-12-31' && v > high2024Val) {
-          high2024Val = v;
-          high2024Idx = idx;
-        }
-      });
-      const lastIdx = data.length - 1;
-
-      const pins = [
-        { step: 0, idx: maxIdx, label: `2021 Peak: ${isUsd ? '$' + values[maxIdx].toFixed(4) : '₹' + values[maxIdx].toFixed(2)}`, dx: 8, dy: -10, bg: '#1e3a5f' },
-        { step: 1, idx: minIdx, label: `2022 Parity Breach: ${isUsd ? '$' + values[minIdx].toFixed(4) : '₹' + values[minIdx].toFixed(2)}`, dx: 8, dy: 14, bg: '#b91c1c' },
-        { step: 2, idx: high2024Idx, label: `2024 High: ${isUsd ? '$' + values[high2024Idx].toFixed(4) : '₹' + values[high2024Idx].toFixed(2)}`, dx: -52, dy: -16, bg: '#1e3a5f' },
-        { step: 3, idx: lastIdx, label: `Late-2026 Close: ${isUsd ? '$' + values[lastIdx].toFixed(4) : '₹' + values[lastIdx].toFixed(2)}`, dx: -165, dy: -14, bg: '#0f766e' }
-      ];
-
-      pins.forEach(pin => {
-        const px = xScale(pin.idx);
-        const py = yScale(values[pin.idx]);
-        const isCurrentPin = STATE.activeStep === pin.step;
-
-        if (isCurrentPin) {
-          svg.appendChild(el('circle', {
-            cx: px, cy: py, r: 8,
-            fill: pin.bg, opacity: '0.35',
-            class: 'beacon-ring'
-          }));
-        }
-
-        svg.appendChild(el('circle', {
-          cx: px, cy: py, r: isCurrentPin ? 6 : 4.5,
-          fill: pin.bg, stroke: '#ffffff', 'stroke-width': 1.6
-        }));
-
-        const boxW = pin.label.length * 6.2 + 14;
-        const bx = Math.max(pad.left + 4, Math.min(width - pad.right - boxW - 4, px + pin.dx));
-        const by = Math.max(pad.top + 4, Math.min(pad.top + plotH - 22, py + pin.dy - 11));
-
-        svg.appendChild(el('rect', {
-          x: bx, y: by, width: boxW, height: 19, rx: 4,
-          fill: pin.bg, opacity: isCurrentPin ? '0.98' : '0.78'
-        }));
-        const bTxt = el('text', {
-          x: bx + 7, y: by + 13, fill: '#ffffff', 'font-size': '10', 'font-weight': '700',
-          'font-family': 'JetBrains Mono, monospace'
-        });
-        bTxt.textContent = pin.label;
-        svg.appendChild(bTxt);
-      });
-
-      const hoverLine = el('line', {
-        x1: 0, x2: 0, y1: pad.top, y2: pad.top + plotH,
-        stroke: '#16181d', 'stroke-width': 1, 'stroke-dasharray': '2,2', opacity: 0
-      });
-      svg.appendChild(hoverLine);
-
-      const overlayRect = el('rect', {
-        x: pad.left, y: pad.top, width: plotW, height: plotH,
-        fill: 'transparent', cursor: 'crosshair'
-      });
-
-      const tooltip = document.getElementById('chartTooltip');
-      overlayRect.addEventListener('mousemove', e => {
-        const box = svg.getBoundingClientRect();
-        const scaleX = width / box.width;
-        const mouseX = (e.clientX - box.left) * scaleX;
-        const ratio = Math.max(0, Math.min(1, (mouseX - pad.left) / plotW));
-        const idx = Math.round(ratio * (data.length - 1));
-        const d = data[idx];
-        const cx = xScale(idx);
-
-        hoverLine.setAttribute('x1', cx);
-        hoverLine.setAttribute('x2', cx);
-        hoverLine.setAttribute('opacity', '1');
-
-        tooltip.innerHTML = `
-          <div style="font-weight:700;color:#93c5fd;margin-bottom:3px;">${d.Date} (Obs #${idx + 1})</div>
-          <div>EUR/USD Spot: <strong class="tabular-nums">$${Number(d.EUR_USD_Spot).toFixed(4)}</strong></div>
-          <div>EUR/INR Ref: <strong class="tabular-nums">&#8377;${Number(d.EUR_INR_Ref).toFixed(2)}</strong></div>
-          <div>ECB / Fed: <strong class="tabular-nums">${Number(d.ECB_Deposit_Rate_Pct).toFixed(2)}% / ${Number(d.US_FED_Funds_Rate_Pct).toFixed(2)}%</strong></div>
-          <div>Spread: <strong class="tabular-nums" style="color:#fde68a;">${(d.Rate_Spread_Pct || 0) >= 0 ? '+' : ''}${Number(d.Rate_Spread_Pct || 0).toFixed(2)}%</strong> &bull; HICP: <strong class="tabular-nums">${Number(d.EU_HICP_Inflation_YoY_Pct || 0).toFixed(2)}%</strong></div>
-        `;
-
-        const pxScreenX = (cx / width) * box.width;
-        const leftPos = pxScreenX > box.width * 0.74 ? pxScreenX - 235 : pxScreenX + 14;
-        tooltip.style.left = `${Math.max((pad.left / width) * box.width, leftPos)}px`;
-        tooltip.style.top = `${(pad.top / height) * box.height + 10}px`;
-        tooltip.classList.add('visible');
-      });
-
-      overlayRect.addEventListener('mouseleave', () => {
-        hoverLine.setAttribute('opacity', '0');
-        tooltip.classList.remove('visible');
-      });
-
-      svg.appendChild(overlayRect);
+  const reg = REGIMES[STATE.activeStep] || REGIMES[0];
+  let rStart = data.findIndex(d => d.Date >= reg.startDate);
+  if (rStart < 0) rStart = 0;
+  let rEnd = data.length - 1;
+  for (let i = data.length - 1; i >= 0; i--) {
+    if (data[i].Date <= reg.endDate) {
+      rEnd = i;
+      break;
     }
+  }
+  const rx1 = xScale(rStart);
+  const rx2 = xScale(Math.max(rStart, rEnd));
+
+  addYAxisTitle(svg, isUsd ? 'Spot Rate (USD per 1 EUR)' : 'Cross Rate (INR per 1 EUR)', pad, plotH, '#374151', Math.max(12, pad.left - 50));
+
+  svg.appendChild(el('rect', {
+    x: rx1, y: pad.top, width: Math.max(16, rx2 - rx1), height: plotH,
+    fill: reg.color, rx: 4, class: drawActiveEra ? 'regime-band-anim' : ''
+  }));
+
+  const regLabel = el('text', {
+    x: Math.min(width - pad.right - 205, rx1 + 10), y: pad.top + 16,
+    fill: '#b91c1c', 'font-size': '10.5', 'font-weight': '700',
+    class: drawActiveEra ? 'regime-band-anim' : ''
+  });
+  regLabel.textContent = reg.label.toUpperCase();
+  svg.appendChild(regLabel);
+
+  for (let t = 0; t <= 5; t++) {
+    const val = minVal + (t / 5) * (maxVal - minVal);
+    const y = yScale(val);
+    svg.appendChild(el('line', {
+      x1: pad.left, x2: width - pad.right, y1: y, y2: y,
+      stroke: '#ddd7cb', 'stroke-opacity': '0.55', 'stroke-dasharray': '2,4', 'stroke-width': 1
+    }));
+    const lbl = el('text', {
+      x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: '#525866',
+      'font-size': '11', 'font-family': 'JetBrains Mono, monospace'
+    });
+    lbl.textContent = isUsd ? '$' + val.toFixed(3) : '₹' + val.toFixed(1);
+    svg.appendChild(lbl);
+  }
+
+  if (isUsd && minVal < 1.0 && maxVal > 1.0) {
+    const py = yScale(1.0);
+    svg.appendChild(el('line', {
+      x1: pad.left, x2: width - pad.right, y1: py, y2: py,
+      stroke: '#b91c1c', 'stroke-opacity': '0.65', 'stroke-dasharray': '5,4', 'stroke-width': 1.2
+    }));
+    const pTxt = el('text', { x: pad.left + 6, y: py - 5, fill: '#b91c1c', 'font-size': '9.5', 'font-weight': '700' });
+    pTxt.textContent = '$1.00 PARITY';
+    svg.appendChild(pTxt);
+  }
+
+  const stride = Math.max(1, Math.floor(data.length / 560));
+
+  if (STATE.showBands) {
+    const upperPts = [], lowerPts = [];
+    for (let i = 0; i < data.length; i += stride) {
+      const d = data[i];
+      const center = isUsd ? (d.EUR_USD_MA50 || d.EUR_USD_Spot) : d.EUR_INR_Ref;
+      const sigma = ((d.EUR_USD_Vol_30d || 5.74) / 100) * center * 0.35;
+      upperPts.push(${xScale(i)},${yScale(center + sigma)});
+      lowerPts.unshift(${xScale(i)},${yScale(center - sigma)});
+    }
+    const bandPoly = el('polygon', {
+      points: upperPts.concat(lowerPts).join(' '),
+      fill: isUsd ? 'rgba(30, 58, 95, 0.08)' : 'rgba(15, 118, 110, 0.09)',
+      opacity: animateOverlayKey === 'showBands' ? '0' : '1'
+    });
+    svg.appendChild(bandPoly);
+    if (animateOverlayKey === 'showBands') {
+      bandPoly.getBoundingClientRect();
+      bandPoly.classList.add('overlay-fade');
+      bandPoly.setAttribute('opacity', '1');
+    }
+  }
+
+  if (STATE.showMA && isUsd) {
+    let ma50D = '', ma200D = '';
+    for (let i = 0; i < data.length; i += stride) {
+      const d = data[i];
+      if (d.EUR_USD_MA50 != null) ma50D += `${ma50D === '' ? 'M' : 'L'}${xScale(i)},${yScale(d.EUR_USD_MA50)} `;
+      if (d.EUR_USD_MA200 != null) ma200D += `${ma200D === '' ? 'M' : 'L'}${xScale(i)},${yScale(d.EUR_USD_MA200)} `;
+    }
+    if (ma50D) svg.appendChild(el('path', { d: ma50D, fill: 'none', stroke: '#64748b', 'stroke-width': 1.25, 'stroke-dasharray': '4,3', opacity: '0.8' }));
+    if (ma200D) svg.appendChild(el('path', { d: ma200D, fill: 'none', stroke: '#94a3b8', 'stroke-width': 1.35, opacity: '0.75' }));
+  }
+
+  if (STATE.showSpread) {
+    let spdD = '';
+    for (let i = 0; i < data.length; i += stride) {
+      spdD += `${spdD === '' ? 'M' : 'L'}${xScale(i)},${ySpdScale(spreads[i])} `;
+    }
+    const spdPath = el('path', { d: spdD, fill: 'none', stroke: '#b91c1c', 'stroke-width': 1.5, opacity: 0.72 });
+    svg.appendChild(spdPath);
+    if (animateOverlayKey === 'showSpread') animateSvgPathDraw(spdPath, 950);
+    const rTitle = el('text', {
+      transform: translate(${width - 12}, ${pad.top + plotH / 2}) rotate(-90),
+      'text-anchor': 'middle', fill: '#b91c1c', 'font-size': '10.5', 'font-weight': '700', 'letter-spacing': '0.03em'
+    });
+    rTitle.textContent = 'ECB–Fed Spread (%)';
+    svg.appendChild(rTitle);
+    [-0.5, -1.5, -2.5].forEach(sv => {
+      const sy = ySpdScale(sv);
+      if (sy >= pad.top && sy <= pad.top + plotH) {
+        const sLbl = el('text', { x: width - pad.right + 8, y: sy + 4, fill: '#b91c1c', 'font-size': '10', 'font-family': 'JetBrains Mono, monospace' });
+        sLbl.textContent = sv.toFixed(1) + '%';
+        svg.appendChild(sLbl);
+      }
+    });
+  }
+
+  let mainD = '';
+  for (let i = 0; i < data.length; i += stride) mainD += `${mainD === '' ? 'M' : 'L'}${xScale(i)},${yScale(values[i])} `;
+  mainD += L${xScale(data.length - 1)},${yScale(values[data.length - 1])};
+  const basePath = el('path', {
+    d: mainD, fill: 'none', stroke: primaryColor, 'stroke-width': 2.0,
+    opacity: drawFull ? '1' : '0.36', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+  });
+  svg.appendChild(basePath);
+
+  let eraD = '';
+  for (let i = rStart; i <= rEnd; i += stride) eraD += `${eraD === '' ? 'M' : 'L'}${xScale(i)},${yScale(values[i])} `;
+  if (rEnd >= rStart) eraD += ${eraD === '' ? 'M' : 'L'}${xScale(rEnd)},${yScale(values[rEnd])};
+  const eraPath = el('path', {
+    d: eraD, fill: 'none', stroke: primaryColor, 'stroke-width': 3.2,
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+  });
+  svg.appendChild(eraPath);
+
+  if (drawFull) {
+    eraPath.setAttribute('opacity', '0');
+    animateSvgPathDraw(basePath, 1300, (, _, done) => {
+      if (done) { basePath.setAttribute('opacity', '0.36'); eraPath.setAttribute('opacity', '1'); }
+    });
+  } else if (drawActiveEra) {
+    animateSvgPathDraw(eraPath, 800);
+  }
+
+  let lastYr = '';
+  data.forEach((d, i) => {
+    const yr = d.Date.slice(0, 4);
+    if (yr !== lastYr) {
+      lastYr = yr;
+      const yTxt = el('text', { x: xScale(i), y: height - 10, 'text-anchor': 'middle', fill: '#374151', 'font-size': '11', 'font-weight': '600' });
+      yTxt.textContent = yr;
+      svg.appendChild(yTxt);
+    }
+  });
+
+  let minIdx = 0, maxIdx = 0, high2024Idx = 0, high2024Val = -Infinity;
+  values.forEach((v, idx) => {
+    if (v < values[minIdx]) minIdx = idx;
+    if (v > values[maxIdx]) maxIdx = idx;
+    if (data[idx].Date >= '2024-01-01' && data[idx].Date <= '2024-12-31' && v > high2024Val) {
+      high2024Val = v;
+      high2024Idx = idx;
+    }
+  });
+  const lastIdx = data.length - 1;
+
+  const pins = [
+    { step: 0, idx: maxIdx, label: 2021 Peak ${isUsd ? '$' + values[maxIdx].toFixed(4) : '₹' + values[maxIdx].toFixed(2)}, dx: 12, dy: -22, bg: '#1e3a5f' },
+    { step: 1, idx: minIdx, label: 2022 Low ${isUsd ? '$' + values[minIdx].toFixed(4) : '₹' + values[minIdx].toFixed(2)}, dx: 12, dy: 26, bg: '#b91c1c' },
+    { step: 2, idx: high2024Idx, label: 2024 High ${isUsd ? '$' + values[high2024Idx].toFixed(4) : '₹' + values[high2024Idx].toFixed(2)}, dx: -60, dy: -28, bg: '#1e3a5f' },
+    { step: 3, idx: lastIdx, label: Close ${isUsd ? '$' + values[lastIdx].toFixed(4) : '₹' + values[lastIdx].toFixed(2)}, dx: -120, dy: -24, bg: '#0f766e' }
+  ];
+
+  pins.forEach(pin => {
+    const px = xScale(pin.idx);
+    const py = yScale(values[pin.idx]);
+    const isCurrent = STATE.activeStep === pin.step;
+    const boxW = pin.label.length * 6.0 + 14;
+    const bx = Math.max(pad.left + 4, Math.min(width - pad.right - boxW - 4, px + pin.dx));
+    const by = Math.max(pad.top + 4, Math.min(pad.top + plotH - 22, py + pin.dy - 10));
+    const lx = bx + (pin.dx >= 0 ? 4 : boxW - 4);
+    const ly = by + (pin.dy >= 0 ? 2 : 17);
+
+    svg.appendChild(el('line', {
+      x1: px, y1: py, x2: lx, y2: ly,
+      stroke: pin.bg, 'stroke-width': isCurrent ? 1.4 : 1.0,
+      'stroke-dasharray': '2,2', opacity: isCurrent ? '0.95' : '0.55'
+    }));
+
+    if (isCurrent) {
+      svg.appendChild(el('circle', { cx: px, cy: py, r: 8, fill: pin.bg, opacity: '0.28', class: 'beacon-ring' }));
+    }
+    svg.appendChild(el('circle', { cx: px, cy: py, r: isCurrent ? 5.2 : 3.8, fill: pin.bg, stroke: '#ffffff', 'stroke-width': 1.5 }));
+
+    svg.appendChild(el('rect', {
+      x: bx, y: by, width: boxW, height: 19, rx: 9.5,
+      fill: isCurrent ? pin.bg : '#ffffff',
+      stroke: pin.bg, 'stroke-width': 1.2,
+      opacity: isCurrent ? '0.98' : '0.92'
+    }));
+    const bTxt = el('text', {
+      x: bx + boxW / 2, y: by + 13, 'text-anchor': 'middle',
+      fill: isCurrent ? '#ffffff' : pin.bg,
+      'font-size': '9.6', 'font-weight': '700', 'font-family': 'JetBrains Mono, monospace'
+    });
+    bTxt.textContent = pin.label;
+    svg.appendChild(bTxt);
+  });
+
+  const hoverLine = el('line', { x1: 0, x2: 0, y1: pad.top, y2: pad.top + plotH, stroke: '#16181d', 'stroke-width': 1, 'stroke-dasharray': '2,2', opacity: 0 });
+  svg.appendChild(hoverLine);
+
+  const overlayRect = el('rect', { x: pad.left, y: pad.top, width: plotW, height: plotH, fill: 'transparent', cursor: 'crosshair' });
+  const tooltip = document.getElementById('chartTooltip');
+  overlayRect.addEventListener('mousemove', e => {
+    const box = svg.getBoundingClientRect();
+    const scaleX = width / box.width;
+    const mouseX = (e.clientX - box.left) * scaleX;
+    const ratio = Math.max(0, Math.min(1, (mouseX - pad.left) / plotW));
+    const idx = Math.round(ratio * (data.length - 1));
+    const d = data[idx];
+    const cx = xScale(idx);
+    hoverLine.setAttribute('x1', cx); hoverLine.setAttribute('x2', cx); hoverLine.setAttribute('opacity', '1');
+    tooltip.innerHTML = `
+      <div style="font-weight:700;color:#93c5fd;margin-bottom:3px;">${d.Date} (Obs #${idx + 1})</div>
+      <div>EUR/USD Spot: <strong class="tabular-nums">$${Number(d.EUR_USD_Spot).toFixed(4)}</strong></div>
+      <div>EUR/INR Ref: <strong class="tabular-nums">&#8377;${Number(d.EUR_INR_Ref).toFixed(2)}</strong></div>
+      <div>ECB / Fed: <strong class="tabular-nums">${Number(d.ECB_Deposit_Rate_Pct).toFixed(2)}% / ${Number(d.US_FED_Funds_Rate_Pct).toFixed(2)}%</strong></div>
+      <div>Spread: <strong class="tabular-nums" style="color:#fde68a;">${(d.Rate_Spread_Pct || 0) >= 0 ? '+' : ''}${Number(d.Rate_Spread_Pct || 0).toFixed(2)}%</strong> &bull; HICP: <strong class="tabular-nums">${Number(d.EU_HICP_Inflation_YoY_Pct || 0).toFixed(2)}%</strong></div>
+    `;
+    const pxScreenX = (cx / width) * box.width;
+    const leftPos = pxScreenX > box.width * 0.74 ? pxScreenX - 235 : pxScreenX + 14;
+    tooltip.style.left = ${Math.max((pad.left / width) * box.width, leftPos)}px;
+    tooltip.style.top = ${(pad.top / height) * box.height + 10}px;
+    tooltip.classList.add('visible');
+  });
+  overlayRect.addEventListener('mouseleave', () => { hoverLine.setAttribute('opacity', '0'); tooltip.classList.remove('visible'); });
+  svg.appendChild(overlayRect);
+}
 
     /* ==========================================================================
        CHAPTER 05A: NORMALIZED PERFORMANCE INDEX (BI-DIRECTIONAL DRAW)
@@ -2753,6 +2640,20 @@
         d: dUsd, fill: 'none', stroke: '#1e3a5f', 'stroke-width': 2.8,
         'stroke-linecap': 'round', 'stroke-linejoin': 'round'
       });
+
+      const gapUpper = [], gapLower = [];
+      for (let i = 0; i < data.length; i += stride) {
+        gapUpper.push(${xS(i)},${yS(idxInr[i])});
+        gapLower.unshift(${xS(i)},${yS(idxUsd[i])});
+      }
+      gapUpper.push(${xS(lastIdx)},${yS(idxInr[lastIdx])});
+      gapLower.unshift(${xS(lastIdx)},${yS(idxUsd[lastIdx])});
+      svg.appendChild(el('polygon', {
+        points: gapUpper.concat(gapLower).join(' '),
+        fill: 'rgba(15, 118, 110, 0.11)',
+        stroke: 'none'
+      }));
+
       svg.appendChild(pathInr);
       svg.appendChild(pathUsd);
 
@@ -2960,6 +2861,18 @@
         'stroke-dasharray': '5,3',
         'stroke-linecap': 'round', 'stroke-linejoin': 'round'
       });
+
+      const hicpAreaPts = [${xS(0)},${yS(0)}];
+      for (let i = 0; i < hicpVals.length; i += stride) {
+        hicpAreaPts.push(${xS(i)},${yS(hicpVals[i])});
+      }
+      hicpAreaPts.push(${xS(hicpVals.length - 1)},${yS(hicpVals[hicpVals.length - 1])});
+      hicpAreaPts.push(${xS(hicpVals.length - 1)},${yS(0)});
+      svg.appendChild(el('polygon', {
+        points: hicpAreaPts.join(' '),
+        fill: 'rgba(185, 28, 28, 0.08)',
+        stroke: 'none'
+      }));
 
       svg.appendChild(pathHicp);
       svg.appendChild(pathFed);
@@ -4434,6 +4347,8 @@
     .sim-metric-card strong {
       font-size: 0.82rem !important;
     }
+  }
+  
 </style>
 <script>
   (function initMobileChapterCarousel() {
